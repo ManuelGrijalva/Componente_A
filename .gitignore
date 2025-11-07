@@ -1,0 +1,49 @@
+# Build artifacts
+target/
+*.class
+
+# IDEs
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+
+# Personal configs
+application-local.properties
+
+# Scripts de desarrollo/testing (mantener solo los esenciales)
+test-*.ps1
+test-*.bat
+TestConnection.class
+TestConnection.java
+TestPostgreSQLConnection.java
+
+# Archivos de configuración específicos del desarrollador
+abrir-en-ide.ps1
+setup-*.ps1
+iniciar-componente-a.bat
+
+# Directorio lib con JARs (se manejarán con Maven)
+lib/
+
+# Docker compose para desarrollo local
+docker-compose.yml
+
+# Templates que no son necesarios en producción
+application-prod-TEMPLATE.properties
