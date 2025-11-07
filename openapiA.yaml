@@ -1,0 +1,368 @@
+openapi: 3.0.3
+info:
+  title: API de Clientes y Pedidos
+  description: API REST para gestionar clientes y pedidos en sistema de logística
+  version: 1.0.0
+  contact:
+    name: Equipo de Desarrollo
+    email: desarrollo@logistica.com
+servers:
+  - url: http://localhost:8080/api
+    description: Servidor de desarrollo
+paths:
+  /clientes:
+    get:
+      summary: Listar todos los clientes
+      description: Obtiene una lista paginada de todos los clientes registrados
+      tags:
+        - Clientes
+      parameters:
+        - name: page
+          in: query
+          description: Número de página (0-based)
+          required: false
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: size
+          in: query
+          description: Tamaño de página
+          required: false
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Lista de clientes obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  content:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ClienteResponseDTO'
+                  totalElements:
+                    type: integer
+                    example: 25
+                  totalPages:
+                    type: integer
+                    example: 3
+        '400':
+          description: Parámetros de consulta inválidos
+    post:
+      summary: Crear nuevo cliente
+      description: Registra un nuevo cliente en el sistema
+      tags:
+        - Clientes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteCreateDTO'
+            example:
+              nombre: "Juan Pérez"
+              email: "juan.perez@email.com"
+              telefono: "+502-1234-5678"
+              direccion: "Zona 10, Ciudad de Guatemala"
+      responses:
+        '201':
+          description: Cliente creado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponseDTO'
+        '400':
+          description: Datos de entrada inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Cliente ya existe con el email proporcionado
+
+  /clientes/{id}:
+    get:
+      summary: Obtener cliente por ID
+      description: Obtiene los detalles de un cliente específico
+      tags:
+        - Clientes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID único del cliente
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        '200':
+          description: Cliente encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponseDTO'
+        '404':
+          description: Cliente no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /pedidos:
+    get:
+      summary: Listar todos los pedidos
+      description: Obtiene una lista paginada de todos los pedidos
+      tags:
+        - Pedidos
+      parameters:
+        - name: page
+          in: query
+          description: Número de página (0-based)
+          required: false
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          description: Tamaño de página
+          required: false
+          schema:
+            type: integer
+            default: 10
+        - name: clienteId
+          in: query
+          description: Filtrar por ID de cliente
+          required: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Lista de pedidos obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  content:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PedidoResponseDTO'
+                  totalElements:
+                    type: integer
+                  totalPages:
+                    type: integer
+    post:
+      summary: Crear nuevo pedido
+      description: Registra un nuevo pedido en el sistema
+      tags:
+        - Pedidos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PedidoCreateDTO'
+      responses:
+        '201':
+          description: Pedido creado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PedidoResponseDTO'
+        '400':
+          description: Datos de entrada inválidos o cliente inactivo
+        '404':
+          description: Cliente no encontrado
+
+  /pedidos/{id}:
+    get:
+      summary: Obtener pedido por ID
+      description: Obtiene los detalles de un pedido específico
+      tags:
+        - Pedidos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID único del pedido
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Pedido encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PedidoResponseDTO'
+        '404':
+          description: Pedido no encontrado
+
+  /pedidos/estadisticas:
+    get:
+      summary: Obtener estadísticas de pedidos
+      description: Obtiene estadísticas generales de pedidos para integración con otros componentes
+      tags:
+        - Estadísticas
+      responses:
+        '200':
+          description: Estadísticas obtenidas exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totalPedidos:
+                    type: integer
+                    example: 150
+                  totalMontoVentas:
+                    type: number
+                    format: double
+                    example: 25000.50
+                  pedidosPendientes:
+                    type: integer
+                    example: 12
+
+components:
+  schemas:
+    ClienteCreateDTO:
+      type: object
+      required:
+        - nombre
+        - email
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: "Juan Pérez"
+          description: "Nombre completo del cliente"
+        email:
+          type: string
+          format: email
+          maxLength: 150
+          example: "juan.perez@email.com"
+          description: "Dirección de correo electrónico válida"
+        telefono:
+          type: string
+          maxLength: 20
+          example: "+502-1234-5678"
+          description: "Número de teléfono de contacto"
+        direccion:
+          type: string
+          maxLength: 255
+          example: "Zona 10, Ciudad de Guatemala"
+          description: "Dirección física del cliente"
+
+    ClienteResponseDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        nombre:
+          type: string
+          example: "Juan Pérez"
+        email:
+          type: string
+          format: email
+          example: "juan.perez@email.com"
+        telefono:
+          type: string
+          example: "+502-1234-5678"
+        direccion:
+          type: string
+          example: "Zona 10, Ciudad de Guatemala"
+        fechaCreacion:
+          type: string
+          format: date-time
+          example: "2023-11-05T10:30:00Z"
+        activo:
+          type: boolean
+          example: true
+
+    PedidoCreateDTO:
+      type: object
+      required:
+        - clienteId
+        - descripcion
+        - monto
+      properties:
+        clienteId:
+          type: integer
+          format: int64
+          example: 1
+          description: "ID del cliente que realiza el pedido"
+        descripcion:
+          type: string
+          minLength: 5
+          maxLength: 500
+          example: "Pedido de productos electrónicos"
+          description: "Descripción detallada del pedido"
+        monto:
+          type: number
+          format: double
+          minimum: 0.01
+          example: 1500.75
+          description: "Monto total del pedido"
+
+    PedidoResponseDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        clienteId:
+          type: integer
+          format: int64
+          example: 1
+        cliente:
+          $ref: '#/components/schemas/ClienteResponseDTO'
+        descripcion:
+          type: string
+          example: "Pedido de productos electrónicos"
+        monto:
+          type: number
+          format: double
+          example: 1500.75
+        estado:
+          type: string
+          enum: [PENDIENTE, PROCESANDO, COMPLETADO, CANCELADO]
+          example: "PENDIENTE"
+        fechaCreacion:
+          type: string
+          format: date-time
+          example: "2023-11-05T10:30:00Z"
+        codigoUnico:
+          type: string
+          example: "PED-20231105103000-ABC123"
+
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          example: "2023-11-05T10:30:00Z"
+        status:
+          type: integer
+          example: 400
+        error:
+          type: string
+          example: "Bad Request"
+        message:
+          type: string
+          example: "Datos de entrada inválidos"
+        path:
+          type: string
+          example: "/api/clientes"
